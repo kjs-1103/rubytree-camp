@@ -1123,7 +1123,7 @@ html, body {
       if (navigator.share) {
         navigator.share({
           title: (sharedRound.playerName || "회원") + " · 김지선 프로 피드백",
-          text: (sharedRound.playerName || "회원") + "님 라운드 리포트 + 프로 코멘트입니다.",
+          text: (sharedRound.playerName || "회원") + "님 오늘도 수고하셨습니다. 코멘트 보내드릴게요!",
           url: newUrl
         }).catch(function() {});
       }
@@ -1815,7 +1815,7 @@ html, body {
         if (navigator.share) {
           navigator.share({
             title: (curRound.playerName || "회원") + " · " + (curRound.roundLabel || "라운드"),
-            text: (curRound.playerName || "회원") + "님 라운드 분석 리포트입니다.",
+            text: (curRound.playerName || "회원") + "님 이번 라운딩이 끝났어요. 확인 해 주세요.",
             url: shareUrl
           }).catch(function() {});
         }
