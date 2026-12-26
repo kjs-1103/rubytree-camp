@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>루비트리 캠프 스코어 · 약점 리포트</title>
+<style>
+/*
+  Three looks considered:
+  1. Classic dark leather yardage book (espresso leather + gold foil)
+  2. Coastal championship fairway & crisp scorecard (deep fairway green #0F3D2E, warm sand card #F7F5EE, coral/emerald miss & par accents)
+  3. Tournament broadcast leaderboard (high-contrast slate + neon lime)
+  Chosen: #2 Coastal Championship Fairway & Crisp Scorecard — fits Ruby Tree Golf Resort Vietnam camp, bright outdoor readability in sunlight, and pro-level analytical clarity.
+*/
+:root {
+  --bg: #EEF2EC;
+  --surface: #FFFFFF;
+  --card: #F8F7F2;
+  --green-deep: #0F3D2E;
+  --green-mid: #165B44;
+  --green-soft: #E3EFE9;
+  --ink: #16201B;
+  --muted: #5A6B62;
+  --line: #DCE3DC;
+  --emerald: #15803D;
+  --amber: #D97706;
+  --coral: #D9483B;
+  --coral-soft: #FDECEB;
+  --amber-soft: #FEF3C7;
+  --radius: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0B1511;
+    --surface: #12211B;
+    --card: #172A22;
+    --green-deep: #0A291F;
+    --green-mid: #1D7254;
+    --green-soft: #18382C;
+    --ink: #EEF4F0;
+    --muted: #9DB1A6;
+    --line: #253D33;
+    --emerald: #34D399;
+    --amber: #FBBF24;
+    --coral: #F87171;
+    --coral-soft: #3A1D1D;
+    --amber-soft: #382B13;
+  }
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  line-height: 1.45;
+  overflow-x: hidden;
+}
+
+.app-shell {
+  max-width: 820px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+
+.hero {
+  background: linear-gradient(145deg, var(--green-deep) 0%, var(--green-mid) 100%);
+  color: #FFFFFF;
+  padding: 20px 18px 18px;
+  border-bottom-left-radius: 24px;
+  border-bottom-right-radius: 24px;
+}
+
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.hero-brand {
+  font-family: "Do Hyeon", Pretendard, sans-serif;
+  font-size: 23px;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.hero-sub {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.82);
+  margin: 3px 0 0;
+}
+
+.pro-badge {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.player-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.player-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.player-field label {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.78);
+  font-weight: 600;
+}
+
+.player-field input, .player-field select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.13);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+}
+
+.player-field input::placeholder { color: rgba(255, 255, 255, 0.58); }
+.player-field select option { color: #16201B; background: #FFFFFF; }
+
+.main { padding: 14px 14px 20px; }
+
+.section-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 15px;
+  margin-bottom: 12px;
+}
+
+.hole-strip-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.half-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.half-pills {
+  display: flex;
+  gap: 6px;
+}
+
+.pill-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pill-btn.active {
+  background: var(--green-deep);
+  border-color: var(--green-deep);
+  color: #FFFFFF;
+}
+
+.progress-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--green-mid);
+}
+
+.hole-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.hole-chip {
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px;
+}
+
+.hole-chip small {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.hole-chip.done {
+  background: var(--green-soft);
+  border-color: var(--green-mid);
+}
+
+.hole-chip.current {
+  background: var(--green-deep);
+  border-color: var(--green-deep);
+  color: #FFFFFF;
+}
+
+.hole-chip.current small { color: rgba(255, 255, 255, 0.85); }
+
+.hole-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.hole-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.hole-num {
+  font-family: "Barlow Condensed", "Do Hyeon", sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--green-mid);
+  line-height: 1;
+}
+
+.par-group {
+  display: flex;
+  gap: 4px;
+}
+
+.par-btn {
+  min-width: 44px;
+  min-height: 36px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.par-btn.active {
+  background: var(--green-soft);
+  border-color: var(--green-mid);
+  color: var(--green-deep);
+}
+
+@media (prefers-color-scheme: dark) {
+  .par-btn.active { color: #FFFFFF; }
+}
+
+.field-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 14px 0 8px;
+}
+
+.score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.step-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.step-btn:active, .choice-btn:active, .primary-btn:active { transform: scale(0.97); }
+
+.score-center { text-align: center; }
+
+.score-big {
+  font-family: "Barlow Condensed", "Do Hyeon", sans-serif;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.score-rel {
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.rel-under { color: var(--emerald); }
+.rel-even { color: var(--green-mid); }
+.rel-bogey { color: var(--amber); }
+.rel-double { color: var(--coral); }
+
+.quick-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.choice-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.choice-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.choice-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.choice-btn {
+  min-height: 44px;
+  padding: 8px 6px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: center;
+}
+
+.choice-btn.active {
+  background: var(--green-deep);
+  border-color: var(--green-deep);
+  color: #FFFFFF;
+}
+
+.choice-btn.warn.active {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: #FFFFFF;
+}
+
+.nav-actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.secondary-btn {
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.primary-btn {
+  min-height: 48px;
+  border-radius: 12px;
+  border: none;
+  background: var(--green-deep);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+@media (min-width: 640px) {
+  .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.kpi-box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.kpi-label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.kpi-val {
+  font-family: "Barlow Condensed", "Do Hyeon", sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  margin-top: 2px;
+  line-height: 1.1;
+}
+
+.kpi-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.bar-row {
+  margin-bottom: 11px;
+}
+
+.bar-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.bar-track {
+  width: 100%;
+  height: 10px;
+  background: var(--card);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--coral);
+  border-radius: 999px;
+}
+
+.diag-box {
+  background: var(--coral-soft);
+  border: 1px solid rgba(217, 72, 59, 0.25);
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+.diag-box strong { display: block; margin-bottom: 4px; color: var(--coral); }
+
+.comment-area {
+  width: 100%;
+  min-height: 82px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.round-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  margin-bottom: 8px;
+}
+
+.round-item-info { min-width: 0; flex: 1; }
+.round-item-title { font-weight: 700; font-size: 15px; }
+.round-item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.round-item-actions { display: flex; gap: 6px; }
+
+.mini-btn {
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mini-btn.danger { color: var(--coral); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(82px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: #16201B;
+  color: #FFFFFF;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  z-index: 50;
+  white-space: nowrap;
+}
+
+.toast.show { opacity: 1; }
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  z-index: 40;
+}
+
+.tab-btn {
+  flex: 1;
+  max-width: 240px;
+  min-height: 46px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background: var(--green-soft);
+  color: var(--green-deep);
+}
+
+@media (prefers-color-scheme: dark) {
+  .tab-btn.active { color: #FFFFFF; }
+}
+
+.hole-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.hole-table th {
+  text-align: left;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.hole-table td {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.sc-pill {
+  display: inline-block;
+  min-width: 44px;
+  text-align: center;
+  padding: 3px 6px;
+  border-radius: 7px;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.sc-under { background: var(--green-soft); color: var(--emerald); }
+.sc-even { background: var(--card); color: var(--ink); }
+.sc-bogey { background: var(--amber-soft); color: var(--amber); }
+.sc-double { background: var(--coral-soft); color: var(--coral); }
+
+.tag-chip {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  margin: 2px 3px 2px 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.tag-chip.ok { background: var(--green-soft); border-color: transparent; color: var(--emerald); }
+.tag-chip.warn { background: var(--coral-soft); border-color: transparent; color: var(--coral); }
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <h1 class="hero-brand">RUBY TREE 골프 캠프</h1>
+        <p class="hero-sub">김지선 프로 팀 · 라운드 약점 진단 트래커</p>
+      </div>
+      <span class="pro-badge">KLPGA 김지선</span>
+    </div>
+    <div class="player-bar">
+      <div class="player-field">
+        <label for="playerName">회원 이름</label>
+        <input id="playerName" type="text" placeholder="이름 입력 (예: 김회원)">
+      </div>
+      <div class="player-field">
+        <label for="roundLabel">라운드 날짜 · 회차</label>
+        <input id="roundLabel" type="text" placeholder="예: 12/29 Day 1">
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- TAB 1: RECORD -->
+    <section id="viewRecord">
+      <div class="section-card hole-strip-wrap">
+        <div class="half-toggle">
+          <div class="half-pills">
+            <button type="button" class="pill-btn active" id="btnFront9">전반 1~9H</button>
+            <button type="button" class="pill-btn" id="btnBack9">후반 10~18H</button>
+          </div>
+          <span class="progress-text" id="progressText">0 / 18홀</span>
+        </div>
+        <div class="hole-grid" id="holeGrid"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="hole-header">
+          <div class="hole-title">
+            <span class="hole-num" id="curHoleTitle">1번 홀</span>
+          </div>
+          <div class="par-group">
+            <button type="button" class="par-btn" data-par="3">Par 3</button>
+            <button type="button" class="par-btn active" data-par="4">Par 4</button>
+            <button type="button" class="par-btn" data-par="5">Par 5</button>
+          </div>
+        </div>
+
+        <div class="score-row">
+          <button type="button" class="step-btn" id="scoreMinus">−</button>
+          <div class="score-center">
+            <div class="score-big" id="scoreVal">4</div>
+            <div class="score-rel rel-even" id="scoreRel">파 (E)</div>
+          </div>
+          <button type="button" class="step-btn" id="scorePlus">+</button>
+        </div>
+
+        <div class="quick-row" id="quickScores">
+          <button type="button" class="choice-btn" data-rel="-1">버디</button>
+          <button type="button" class="choice-btn" data-rel="0">파</button>
+          <button type="button" class="choice-btn" data-rel="1">보기</button>
+          <button type="button" class="choice-btn" data-rel="2">더블</button>
+          <button type="button" class="choice-btn" data-rel="3">+3</button>
+        </div>
+
+        <div class="field-label">퍼팅 수</div>
+        <div class="choice-grid-4" id="puttChoices">
+          <button type="button" class="choice-btn" data-putt="0">0 (칩인)</button>
+          <button type="button" class="choice-btn" data-putt="1">1퍼트</button>
+          <button type="button" class="choice-btn" data-putt="2">2퍼트</button>
+          <button type="button" class="choice-btn warn" data-putt="3">3퍼트+</button>
+        </div>
+
+        <div class="field-label" id="teeLabel">티샷 결과</div>
+        <div class="choice-grid-4" id="teeChoices">
+          <button type="button" class="choice-btn" data-tee="fw">페어웨이</button>
+          <button type="button" class="choice-btn warn" data-tee="left">좌 미스</button>
+          <button type="button" class="choice-btn warn" data-tee="right">우 미스</button>
+          <button type="button" class="choice-btn warn" data-tee="ob">OB·해저드</button>
+        </div>
+
+        <div class="field-label">그린 적중 (GIR)</div>
+        <div class="choice-grid-2" id="girChoices">
+          <button type="button" class="choice-btn" data-gir="1">그린 적중 ✓</button>
+          <button type="button" class="choice-btn warn" data-gir="0">온그린 실패</button>
+        </div>
+
+        <div class="field-label">타수 잃은 원인 (해당되는 것만 터치)</div>
+        <div class="choice-grid-3" id="missChoices">
+          <button type="button" class="choice-btn warn" data-miss="approach">어프로치</button>
+          <button type="button" class="choice-btn warn" data-miss="short">그린주변 숏게임</button>
+          <button type="button" class="choice-btn warn" data-miss="bunker">벙커</button>
+          <button type="button" class="choice-btn warn" data-miss="threePutt">3퍼트</button>
+          <button type="button" class="choice-btn warn" data-miss="penalty">페널티</button>
+          <button type="button" class="choice-btn warn" data-miss="course">공략·멘탈</button>
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" class="secondary-btn" id="btnPrevHole">← 이전 홀</button>
+          <button type="button" class="primary-btn" id="btnNextHole">저장 후 다음 홀 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REPORT -->
+    <section id="viewReport" class="hidden">
+      <div class="section-card">
+        <div class="hole-header" style="margin-bottom:10px;">
+          <div>
+            <div style="font-size:13px;color:var(--muted);font-weight:700;" id="repSubtitle">라운드 리포트</div>
+            <div style="font-family:'Do Hyeon',sans-serif;font-size:26px;" id="repHeadline">기록된 홀이 아직 없어요</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+            <button type="button" class="pill-btn active" id="btnDownloadReport">프로님에게 보내기</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">총 스코어</div>
+            <div class="kpi-val" id="kpiScore">-</div>
+            <div class="kpi-sub" id="kpiHoles">0홀 기록</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">페어웨이 안착</div>
+            <div class="kpi-val" id="kpiFir">-</div>
+            <div class="kpi-sub" id="kpiFirSub">Par4·5 기준</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">그린 적중(GIR)</div>
+            <div class="kpi-val" id="kpiGir">-</div>
+            <div class="kpi-sub" id="kpiGirSub">-</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">평균 퍼팅</div>
+            <div class="kpi-val" id="kpiPutts">-</div>
+            <div class="kpi-sub" id="kpi3Putt">3퍼트 0회</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div style="font-size:16px;font-weight:800;margin-bottom:10px;">어디서 타수를 잃었을까?</div>
+        <div id="breakdownBars"></div>
+        <div class="diag-box" id="diagBox">
+          <strong>핵심 교정 포인트</strong>
+          <span id="diagText">홀을 기록하면 가장 큰 타수 손실 원인을 자동으로 진단해 드립니다.</span>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div style="font-size:16px;font-weight:800;margin-bottom:8px;">1~18홀 한눈에 보기</div>
+        <div id="holeSummaryList" style="font-size:13px;color:var(--muted);">기록한 홀이 여기에 1~18번 순서대로 정리됩니다.</div>
+      </div>
+
+      <div class="section-card" id="trendCard">
+        <div style="font-size:16px;font-weight:800;margin-bottom:8px;">캠프 라운드 변화 추이</div>
+        <div id="trendList" style="font-size:14px;color:var(--muted);">같은 이름으로 2라운드 이상 기록하면 날짜별 변화가 나타납니다.</div>
+      </div>
+
+      <div class="section-card">
+        <button type="button" class="primary-btn" id="btnDownloadReportBottom" style="width:100%;">프로님에게 보내기</button>
+      </div>
+
+      <div class="section-card hidden" id="linkShareCard">
+        <div style="font-size:14px;font-weight:800;margin-bottom:6px;">카톡 전송용 링크 (복사해서 보내세요)</div>
+        <div id="linkShareBox" style="padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:12px;word-break:break-all;user-select:all;-webkit-user-select:all;"></div>
+      </div>
+    </section>
+
+    <!-- SHARED REPORT VIEW (?d=...) -->
+    <section id="viewShared" class="hidden">
+      <div class="section-card">
+        <div style="font-size:13px;color:var(--muted);font-weight:700;" id="shSubtitle">라운드 리포트</div>
+        <div style="font-family:'Do Hyeon',sans-serif;font-size:28px;margin:2px 0 12px;" id="shHeadline">-</div>
+        <div class="kpi-grid">
+          <div class="kpi-box"><div class="kpi-label">총 스코어</div><div class="kpi-val" id="shKpiScore">-</div><div class="kpi-sub" id="shKpiHoles">-</div></div>
+          <div class="kpi-box"><div class="kpi-label">페어웨이 안착</div><div class="kpi-val" id="shKpiFir">-</div><div class="kpi-sub" id="shKpiFirSub">-</div></div>
+          <div class="kpi-box"><div class="kpi-label">그린 적중(GIR)</div><div class="kpi-val" id="shKpiGir">-</div><div class="kpi-sub" id="shKpiGirSub">-</div></div>
+          <div class="kpi-box"><div class="kpi-label">평균 퍼팅</div><div class="kpi-val" id="shKpiPutts">-</div><div class="kpi-sub" id="shKpi3Putt">-</div></div>
+        </div>
+      </div>
+      <div class="section-card">
+        <div style="font-size:16px;font-weight:800;margin-bottom:10px;">어디서 타수를 잃었을까?</div>
+        <div id="shBreakdownBars"></div>
+        <div class="diag-box"><strong>핵심 교정 포인트</strong><span id="shDiagText"></span></div>
+      </div>
+      <div class="section-card">
+        <div style="font-size:16px;font-weight:800;margin-bottom:8px;">1~18홀 한눈에 보기</div>
+        <div id="shHoleSummaryList"></div>
+      </div>
+      <div class="section-card">
+        <div style="font-size:16px;font-weight:800;margin-bottom:8px;">김지선 프로 코멘트 · 처방</div>
+        <textarea class="comment-area" id="shProComment" placeholder="여기에 코멘트를 적고 아래 버튼을 눌러 회원님에게 보내세요"></textarea>
+        <button type="button" class="primary-btn" id="btnSendToMember" style="width:100%;margin-top:8px;">회원님에게 보내기</button>
+        <div id="shLinkCard" class="hidden" style="margin-top:10px;">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">회원님께 보낼 링크 (복사해서 카톡 전송)</div>
+          <div id="shLinkBox" style="padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:12px;word-break:break-all;user-select:all;-webkit-user-select:all;"></div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:8px;">
+        <button type="button" class="pill-btn" id="btnGoTracker">새 라운드 기록하러 가기</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: ROUNDS LIST -->
+    <section id="viewRounds" class="hidden">
+      <div class="section-card">
+        <div class="hole-header" style="margin-bottom:10px;">
+          <div style="font-size:17px;font-weight:800;">저장된 라운드 목록</div>
+          <button type="button" class="pill-btn active" id="btnNewRound">+ 새 라운드</button>
+        </div>
+        <div id="roundsList"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="tab-btn active" data-tab="record">기록하기</button>
+    <button type="button" class="tab-btn" data-tab="report">약점 리포트</button>
+    <button type="button" class="tab-btn" data-tab="rounds">전체 라운드</button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  var DEFAULT_PARS = [4,3,5,4,5,3,4,4,4, 4,4,3,4,4,5,3,4,5];
+  var PREFIX = "rt_round_v1_";
+  var ACTIVE_KEY = "rt_active_id_v1";
+
+  var curRound = null;
+  var curHole = 0; // 0..17
+  var halfView = 0; // 0: 1-9, 1: 10-18
+  var pendingDeleteId = null;
+
+  function makeEmptyRound(name, label) {
+    var holes = [];
+    for (var i = 0; i < 18; i++) {
+      holes.push({
+        par: DEFAULT_PARS[i],
+        score: DEFAULT_PARS[i],
+        putts: 2,
+        tee: DEFAULT_PARS[i] === 3 ? "na" : "fw",
+        gir: 1,
+        misses: [],
+        done: false
+      });
+    }
+    return {
+      id: "r_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+      playerName: name || "회원",
+      roundLabel: label || defaultDateLabel(),
+      updatedAt: Date.now(),
+      comment: "",
+      holes: holes
+    };
+  }
+
+  function defaultDateLabel() {
+    var d = new Date();
+    return (d.getMonth() + 1) + "/" + d.getDate() + " 라운드";
+  }
+
+  function saveRound(round) {
+    round.updatedAt = Date.now();
+    try {
+      localStorage.setItem(PREFIX + round.id, JSON.stringify(round));
+      localStorage.setItem(ACTIVE_KEY, round.id);
+    } catch (e) {}
+  }
+
+  function listRounds() {
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(PREFIX) === 0) {
+          var parsed = JSON.parse(localStorage.getItem(k));
+          if (parsed && parsed.holes) out.push(parsed);
+        }
+      }
+    } catch (e) {}
+    out.sort(function(a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+    return out;
+  }
+
+  function encodeRoundData(round) {
+    var compact = {
+      n: round.playerName || "회원",
+      l: round.roundLabel || "",
+      c: round.comment || "",
+      h: round.holes.map(function(x) {
+        return [x.par, x.score, x.putts, x.tee, x.gir, x.misses || [], x.done ? 1 : 0];
+      })
+    };
+    var json = JSON.stringify(compact);
+    var bytes = new TextEncoder().encode(json);
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeRoundData(str) {
+    try {
+      var b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var json = new TextDecoder().decode(bytes);
+      var c = JSON.parse(json);
+      if (!c || !Array.isArray(c.h)) return null;
+      return {
+        id: "shared",
+        playerName: c.n || "회원",
+        roundLabel: c.l || "",
+        comment: c.c || "",
+        holes: c.h.map(function(a) {
+          return { par: a[0], score: a[1], putts: a[2], tee: a[3], gir: a[4], misses: a[5] || [], done: !!a[6] };
+        })
+      };
+    } catch (e) { return null; }
+  }
+
+  function isWebHosted() {
+    return location.protocol === "http:" || location.protocol === "https:";
+  }
+
+  function buildShareUrl(round) {
+    return location.origin + location.pathname + "?d=" + encodeRoundData(round);
+  }
+
+  function renderSharedView(sharedRound) {
+    document.querySelector(".player-bar").classList.add("hidden");
+    document.querySelector(".bottom-nav").classList.add("hidden");
+    document.getElementById("viewRecord").classList.add("hidden");
+    document.getElementById("viewReport").classList.add("hidden");
+    document.getElementById("viewRounds").classList.add("hidden");
+    document.getElementById("viewShared").classList.remove("hidden");
+
+    var st = calcStats(sharedRound);
+    var diffStr = st.diff > 0 ? "+" + st.diff : (st.diff === 0 ? "E" : String(st.diff));
+    document.getElementById("shSubtitle").textContent = (sharedRound.playerName || "회원") + " · " + (sharedRound.roundLabel || "라운드");
+    document.getElementById("shHeadline").textContent = st.n > 0 ? (st.totalScore + "타 (" + diffStr + ")") : "기록된 홀 없음";
+    document.getElementById("shKpiScore").textContent = st.n > 0 ? String(st.totalScore) : "-";
+    document.getElementById("shKpiHoles").textContent = st.n + "홀 기준 (" + diffStr + ")";
+    document.getElementById("shKpiFir").textContent = st.fwPct !== null ? st.fwPct + "%" : "-";
+    document.getElementById("shKpiFirSub").textContent = st.fwHits + " / " + st.fwOpps + "홀";
+    document.getElementById("shKpiGir").textContent = st.girPct !== null ? st.girPct + "%" : "-";
+    document.getElementById("shKpiGirSub").textContent = st.girHits + " / " + st.n + "홀";
+    document.getElementById("shKpiPutts").textContent = st.avgPutts;
+    document.getElementById("shKpi3Putt").textContent = "총 " + st.totalPutts + "퍼트 · 3퍼트 " + st.threePutts + "회";
+
+    var items = [
+      { key: "tee", label: "티샷 미스 · OB/해저드", val: st.loss.tee },
+      { key: "approach", label: "세컨드 · 어프로치 미스", val: st.loss.approach },
+      { key: "short", label: "그린 주변 숏게임", val: st.loss.short },
+      { key: "putt", label: "퍼팅 (3퍼트 이상)", val: st.loss.putt },
+      { key: "bunkerPenalty", label: "벙커 · 페널티", val: st.loss.bunkerPenalty }
+    ];
+    items.sort(function(a, b) { return b.val - a.val; });
+    var barsEl = document.getElementById("shBreakdownBars");
+    while (barsEl.firstChild) barsEl.removeChild(barsEl.firstChild);
+    var denom = Math.max(1, st.overStrokes);
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var pct = st.overStrokes > 0 ? Math.round((it.val / denom) * 100) : 0;
+      var row = document.createElement("div");
+      row.className = "bar-row";
+      var head = document.createElement("div");
+      head.className = "bar-head";
+      var lSpan = document.createElement("span"); lSpan.textContent = it.label;
+      var rSpan = document.createElement("span"); rSpan.textContent = it.val.toFixed(1) + "타 (" + pct + "%)";
+      head.appendChild(lSpan); head.appendChild(rSpan);
+      var track = document.createElement("div"); track.className = "bar-track";
+      var fill = document.createElement("div"); fill.className = "bar-fill"; fill.style.width = Math.min(100, pct) + "%";
+      track.appendChild(fill);
+      row.appendChild(head); row.appendChild(track);
+      barsEl.appendChild(row);
+    }
+
+    var diagEl = document.getElementById("shDiagText");
+    if (st.overStrokes === 0) {
+      diagEl.textContent = "이븐파 이상 기록! 페어웨이(" + (st.fwPct || 0) + "%)와 그린 적중(" + (st.girPct || 0) + "%) 밸런스가 아주 좋습니다.";
+    } else {
+      var p1 = Math.round((items[0].val / denom) * 100);
+      diagEl.textContent = "1순위: " + items[0].label + " (" + p1 + "%, 약 " + items[0].val.toFixed(1) + "타 손실) · 2순위: " + items[1].label + ".";
+    }
+
+    var savedCur = curRound;
+    curRound = sharedRound;
+    var holeWrap = document.getElementById("shHoleSummaryList");
+    var origWrap = document.getElementById("holeSummaryList");
+    renderHoleSummaryList();
+    while (holeWrap.firstChild) holeWrap.removeChild(holeWrap.firstChild);
+    while (origWrap.firstChild) holeWrap.appendChild(origWrap.firstChild);
+    curRound = savedCur;
+
+    document.getElementById("shProComment").value = sharedRound.comment || "";
+
+    document.getElementById("btnSendToMember").addEventListener("click", function() {
+      sharedRound.comment = document.getElementById("shProComment").value || "";
+      var newUrl = buildShareUrl(sharedRound);
+      document.getElementById("shLinkBox").textContent = newUrl;
+      document.getElementById("shLinkCard").classList.remove("hidden");
+      if (navigator.share) {
+        navigator.share({
+          title: (sharedRound.playerName || "회원") + " · 김지선 프로 피드백",
+          text: (sharedRound.playerName || "회원") + "님 라운드 리포트 + 프로 코멘트입니다.",
+          url: newUrl
+        }).catch(function() {});
+      }
+      showToast("회원님께 보낼 링크가 준비됐어요!");
+    });
+
+    document.getElementById("btnGoTracker").addEventListener("click", function() {
+      location.href = location.origin + location.pathname;
+    });
+  }
+
+  function loadInitial() {
+    var activeId = null;
+    try { activeId = localStorage.getItem(ACTIVE_KEY); } catch (e) {}
+    if (activeId) {
+      try {
+        var raw = localStorage.getItem(PREFIX + activeId);
+        if (raw) {
+          curRound = JSON.parse(raw);
+          if (curRound && curRound.holes && curRound.holes.every(function(h) { return !h.done; })) {
+            for (var i = 0; i < 18; i++) {
+              curRound.holes[i].par = DEFAULT_PARS[i];
+              curRound.holes[i].score = DEFAULT_PARS[i];
+              curRound.holes[i].tee = DEFAULT_PARS[i] === 3 ? "na" : "fw";
+            }
+            saveRound(curRound);
+          }
+          return;
+        }
+      } catch (e) {}
+    }
+    var all = listRounds();
+    if (all.length > 0) {
+      curRound = all[0];
+    } else {
+      curRound = makeEmptyRound("회원 1", defaultDateLabel());
+      saveRound(curRound);
+    }
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(function() { el.classList.remove("show"); }, 1800);
+  }
+
+  function renderHeader() {
+    document.getElementById("playerName").value = curRound.playerName || "";
+    document.getElementById("roundLabel").value = curRound.roundLabel || "";
+  }
+
+  function renderHoleStrip() {
+    var grid = document.getElementById("holeGrid");
+    while (grid.firstChild) grid.removeChild(grid.firstChild);
+    var start = halfView === 0 ? 0 : 9;
+    var doneCount = 0;
+    for (var k = 0; k < 18; k++) if (curRound.holes[k].done) doneCount++;
+    document.getElementById("progressText").textContent = doneCount + " / 18홀";
+
+    document.getElementById("btnFront9").classList.toggle("active", halfView === 0);
+    document.getElementById("btnBack9").classList.toggle("active", halfView === 1);
+
+    for (var i = start; i < start + 9; i++) {
+      (function(idx) {
+        var h = curRound.holes[idx];
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hole-chip";
+        if (h.done) btn.classList.add("done");
+        if (idx === curHole) btn.classList.add("current");
+
+        var numSpan = document.createElement("span");
+        numSpan.textContent = String(idx + 1);
+        var sub = document.createElement("small");
+        sub.textContent = h.done ? String(h.score) : ("P" + h.par);
+        btn.appendChild(numSpan);
+        btn.appendChild(sub);
+
+        btn.addEventListener("click", function() {
+          curHole = idx;
+          renderHoleEditor();
+          renderHoleStrip();
+        });
+        grid.appendChild(btn);
+      })(i);
+    }
+  }
+
+  function relText(score, par) {
+    var d = score - par;
+    if (d <= -2) return { text: "이글 (" + d + ")", cls: "rel-under" };
+    if (d === -1) return { text: "버디 (-1)", cls: "rel-under" };
+    if (d === 0) return { text: "파 (E)", cls: "rel-even" };
+    if (d === 1) return { text: "보기 (+1)", cls: "rel-bogey" };
+    if (d === 2) return { text: "더블 (+2)", cls: "rel-double" };
+    return { text: "+" + d, cls: "rel-double" };
+  }
+
+  function renderHoleEditor() {
+    var h = curRound.holes[curHole];
+    document.getElementById("curHoleTitle").textContent = (curHole + 1) + "번 홀";
+
+    var parBtns = document.querySelectorAll(".par-btn");
+    for (var i = 0; i < parBtns.length; i++) {
+      parBtns[i].classList.toggle("active", Number(parBtns[i].dataset.par) === h.par);
+    }
+
+    document.getElementById("scoreVal").textContent = String(h.score);
+    var rel = relText(h.score, h.par);
+    var relEl = document.getElementById("scoreRel");
+    relEl.textContent = rel.text;
+    relEl.className = "score-rel " + rel.cls;
+
+    var qBtns = document.querySelectorAll("#quickScores .choice-btn");
+    for (var j = 0; j < qBtns.length; j++) {
+      var target = h.par + Number(qBtns[j].dataset.rel);
+      qBtns[j].classList.toggle("active", h.score === target);
+    }
+
+    var pBtns = document.querySelectorAll("#puttChoices .choice-btn");
+    for (var p = 0; p < pBtns.length; p++) {
+      pBtns[p].classList.toggle("active", Number(pBtns[p].dataset.putt) === h.putts);
+    }
+
+    var teeWrap = document.getElementById("teeChoices");
+    var teeLabel = document.getElementById("teeLabel");
+    if (h.par === 3) {
+      teeLabel.textContent = "티샷 방향 (Par 3 — 참고용)";
+    } else {
+      teeLabel.textContent = "티샷 결과 (Par " + h.par + ")";
+    }
+    var tBtns = teeWrap.querySelectorAll(".choice-btn");
+    for (var t = 0; t < tBtns.length; t++) {
+      tBtns[t].classList.toggle("active", tBtns[t].dataset.tee === h.tee);
+    }
+
+    var gBtns = document.querySelectorAll("#girChoices .choice-btn");
+    for (var g = 0; g < gBtns.length; g++) {
+      gBtns[g].classList.toggle("active", Number(gBtns[g].dataset.gir) === h.gir);
+    }
+
+    var mBtns = document.querySelectorAll("#missChoices .choice-btn");
+    for (var m = 0; m < mBtns.length; m++) {
+      var code = mBtns[m].dataset.miss;
+      mBtns[m].classList.toggle("active", h.misses.indexOf(code) !== -1);
+    }
+
+    document.getElementById("btnNextHole").textContent = curHole === 17 ? "저장하고 리포트 보기 →" : "저장 후 다음 홀 →";
+  }
+
+  function calcStats(round) {
+    var doneHoles = round.holes.filter(function(h) { return h.done; });
+    var n = doneHoles.length;
+    var totalScore = 0, totalPar = 0, totalPutts = 0, threePutts = 0;
+    var fwOpps = 0, fwHits = 0, girHits = 0;
+    var overStrokes = 0;
+    var loss = {
+      tee: 0,
+      approach: 0,
+      short: 0,
+      putt: 0,
+      bunkerPenalty: 0
+    };
+
+    for (var i = 0; i < n; i++) {
+      var h = doneHoles[i];
+      totalScore += h.score;
+      totalPar += h.par;
+      totalPutts += h.putts;
+      if (h.putts >= 3) threePutts++;
+      if (h.par >= 4) {
+        fwOpps++;
+        if (h.tee === "fw") fwHits++;
+      }
+      if (h.gir === 1) girHits++;
+
+      var over = Math.max(0, h.score - h.par);
+      overStrokes += over;
+      if (over > 0) {
+        var weights = { tee: 0, approach: 0, short: 0, putt: 0, bunkerPenalty: 0 };
+        if (h.tee === "ob") weights.tee += 2;
+        else if (h.tee === "left" || h.tee === "right") weights.tee += 1;
+        if (h.gir === 0 && h.misses.indexOf("approach") !== -1) weights.approach += 1.5;
+        else if (h.gir === 0) weights.approach += 0.6;
+        if (h.misses.indexOf("short") !== -1) weights.short += 1.4;
+        if (h.putts >= 3 || h.misses.indexOf("threePutt") !== -1) weights.putt += (h.putts >= 3 ? h.putts - 2 : 1);
+        if (h.misses.indexOf("bunker") !== -1 || h.misses.indexOf("penalty") !== -1) weights.bunkerPenalty += 1.3;
+        if (h.misses.indexOf("course") !== -1) weights.approach += 0.6;
+
+        var sumW = weights.tee + weights.approach + weights.short + weights.putt + weights.bunkerPenalty;
+        if (sumW === 0) {
+          weights.approach = 1;
+          sumW = 1;
+        }
+        loss.tee += over * (weights.tee / sumW);
+        loss.approach += over * (weights.approach / sumW);
+        loss.short += over * (weights.short / sumW);
+        loss.putt += over * (weights.putt / sumW);
+        loss.bunkerPenalty += over * (weights.bunkerPenalty / sumW);
+      }
+    }
+
+    return {
+      n: n,
+      totalScore: totalScore,
+      totalPar: totalPar,
+      diff: totalScore - totalPar,
+      totalPutts: totalPutts,
+      avgPutts: n ? (totalPutts / n).toFixed(1) : "-",
+      threePutts: threePutts,
+      fwOpps: fwOpps,
+      fwHits: fwHits,
+      fwPct: fwOpps ? Math.round((fwHits / fwOpps) * 100) : null,
+      girHits: girHits,
+      girPct: n ? Math.round((girHits / n) * 100) : null,
+      overStrokes: overStrokes,
+      loss: loss
+    };
+  }
+
+  function renderReport() {
+    var st = calcStats(curRound);
+    document.getElementById("repSubtitle").textContent = (curRound.playerName || "회원") + " · " + (curRound.roundLabel || "라운드");
+
+    if (st.n === 0) {
+      document.getElementById("repHeadline").textContent = "기록된 홀이 아직 없어요";
+      document.getElementById("kpiScore").textContent = "-";
+      document.getElementById("kpiHoles").textContent = "0홀 기록";
+      document.getElementById("kpiFir").textContent = "-";
+      document.getElementById("kpiGir").textContent = "-";
+      document.getElementById("kpiPutts").textContent = "-";
+      document.getElementById("kpi3Putt").textContent = "3퍼트 0회";
+      document.getElementById("breakdownBars").textContent = "";
+      document.getElementById("diagText").textContent = "1번 홀부터 저장하면 타수 손실 원인이 자동으로 계산됩니다.";
+      renderHoleSummaryList();
+      renderTrend();
+      return;
+    }
+
+    var diffStr = st.diff > 0 ? "+" + st.diff : (st.diff === 0 ? "E" : String(st.diff));
+    document.getElementById("repHeadline").textContent = st.totalScore + "타 (" + diffStr + ")";
+    document.getElementById("kpiScore").textContent = String(st.totalScore);
+    document.getElementById("kpiHoles").textContent = st.n + "홀 기준 (" + diffStr + ")";
+    document.getElementById("kpiFir").textContent = st.fwPct !== null ? st.fwPct + "%" : "-";
+    document.getElementById("kpiFirSub").textContent = st.fwHits + " / " + st.fwOpps + "홀";
+    document.getElementById("kpiGir").textContent = st.girPct !== null ? st.girPct + "%" : "-";
+    document.getElementById("kpiGirSub").textContent = st.girHits + " / " + st.n + "홀";
+    document.getElementById("kpiPutts").textContent = st.avgPutts;
+    document.getElementById("kpi3Putt").textContent = "총 " + st.totalPutts + "퍼트 · 3퍼트 " + st.threePutts + "회";
+
+    var items = [
+      { key: "tee", label: "티샷 미스 · OB/해저드", val: st.loss.tee },
+      { key: "approach", label: "세컨드 · 어프로치 미스", val: st.loss.approach },
+      { key: "short", label: "그린 주변 숏게임", val: st.loss.short },
+      { key: "putt", label: "퍼팅 (3퍼트 이상)", val: st.loss.putt },
+      { key: "bunkerPenalty", label: "벙커 · 페널티", val: st.loss.bunkerPenalty }
+    ];
+    items.sort(function(a, b) { return b.val - a.val; });
+
+    var barsEl = document.getElementById("breakdownBars");
+    while (barsEl.firstChild) barsEl.removeChild(barsEl.firstChild);
+
+    var denom = Math.max(1, st.overStrokes);
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var pct = st.overStrokes > 0 ? Math.round((it.val / denom) * 100) : 0;
+      var row = document.createElement("div");
+      row.className = "bar-row";
+
+      var head = document.createElement("div");
+      head.className = "bar-head";
+      var lSpan = document.createElement("span");
+      lSpan.textContent = it.label;
+      var rSpan = document.createElement("span");
+      rSpan.textContent = it.val.toFixed(1) + "타 (" + pct + "%)";
+      head.appendChild(lSpan);
+      head.appendChild(rSpan);
+
+      var track = document.createElement("div");
+      track.className = "bar-track";
+      var fill = document.createElement("div");
+      fill.className = "bar-fill";
+      fill.style.width = Math.min(100, pct) + "%";
+      track.appendChild(fill);
+
+      row.appendChild(head);
+      row.appendChild(track);
+      barsEl.appendChild(row);
+    }
+
+    var top1 = items[0];
+    var top2 = items[1];
+    var diagEl = document.getElementById("diagText");
+    if (st.overStrokes === 0) {
+      diagEl.textContent = "이븐파 이상 기록! 페어웨이(" + (st.fwPct || 0) + "%)와 그린 적중(" + (st.girPct || 0) + "%) 밸런스가 아주 좋습니다.";
+    } else {
+      var p1 = Math.round((top1.val / denom) * 100);
+      diagEl.textContent = "1순위: " + top1.label + " (" + p1 + "%, 약 " + top1.val.toFixed(1) + "타 손실) · 2순위: " + top2.label + ". 캠프 레슨에서 이 두 구간을 줄이면 스코어가 가장 빨리 내려갑니다.";
+    }
+
+    renderHoleSummaryList();
+    renderTrend();
+  }
+
+  var MISS_LABELS = {
+    approach: "어프로치",
+    short: "숏게임",
+    bunker: "벙커",
+    threePutt: "3퍼트",
+    penalty: "페널티",
+    course: "공략·멘탈"
+  };
+
+  var TEE_LABELS = {
+    fw: "FW✓",
+    left: "티샷 좌",
+    right: "티샷 우",
+    ob: "OB·해저드"
+  };
+
+  function formatHoleSummaryLine(idx, h) {
+    var d = h.score - h.par;
+    var dStr = d > 0 ? "+" + d : (d === 0 ? "E" : String(d));
+    var parts = [
+      (idx + 1) + "H(P" + h.par + ") " + h.score + "타(" + dStr + ")",
+      h.putts + "퍼트"
+    ];
+    if (h.par >= 4 && h.tee && h.tee !== "na") {
+      parts.push(TEE_LABELS[h.tee] || h.tee);
+    } else if (h.par === 3 && h.tee && h.tee !== "na" && h.tee !== "fw") {
+      parts.push(TEE_LABELS[h.tee] || h.tee);
+    }
+    parts.push(h.gir === 1 ? "그린✓" : "그린X");
+    if (h.misses && h.misses.length > 0) {
+      var mNames = [];
+      for (var i = 0; i < h.misses.length; i++) {
+        mNames.push(MISS_LABELS[h.misses[i]] || h.misses[i]);
+      }
+      parts.push("미스:" + mNames.join(","));
+    }
+    return parts.join(" · ");
+  }
+
+  function renderHoleSummaryList() {
+    var wrap = document.getElementById("holeSummaryList");
+    while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+    var hasAny = false;
+    var table = document.createElement("table");
+    table.className = "hole-table";
+    var thead = document.createElement("thead");
+    thead.innerHTML = "<tr><th>홀</th><th>타수</th><th>퍼트</th><th>체크 항목</th></tr>";
+    table.appendChild(thead);
+    var tbody = document.createElement("tbody");
+
+    for (var i = 0; i < 18; i++) {
+      var h = curRound.holes[i];
+      if (!h.done) continue;
+      hasAny = true;
+      var tr = document.createElement("tr");
+
+      var tdHole = document.createElement("td");
+      tdHole.style.fontWeight = "700";
+      tdHole.style.whiteSpace = "nowrap";
+      tdHole.textContent = (i + 1) + "H (P" + h.par + ")";
+
+      var tdScore = document.createElement("td");
+      var d = h.score - h.par;
+      var dStr = d > 0 ? "+" + d : (d === 0 ? "E" : String(d));
+      var pill = document.createElement("span");
+      pill.className = "sc-pill " + (d < 0 ? "sc-under" : (d === 0 ? "sc-even" : (d === 1 ? "sc-bogey" : "sc-double")));
+      pill.textContent = h.score + " (" + dStr + ")";
+      tdScore.appendChild(pill);
+
+      var tdPutt = document.createElement("td");
+      tdPutt.style.whiteSpace = "nowrap";
+      tdPutt.textContent = h.putts + "P";
+
+      var tdTags = document.createElement("td");
+      if (h.par >= 4 && h.tee && h.tee !== "na") {
+        var tChip = document.createElement("span");
+        tChip.className = "tag-chip " + (h.tee === "fw" ? "ok" : "warn");
+        tChip.textContent = TEE_LABELS[h.tee] || h.tee;
+        tdTags.appendChild(tChip);
+      } else if (h.par === 3 && h.tee && h.tee !== "na" && h.tee !== "fw") {
+        var tChip3 = document.createElement("span");
+        tChip3.className = "tag-chip warn";
+        tChip3.textContent = TEE_LABELS[h.tee] || h.tee;
+        tdTags.appendChild(tChip3);
+      }
+      var gChip = document.createElement("span");
+      gChip.className = "tag-chip " + (h.gir === 1 ? "ok" : "");
+      gChip.textContent = h.gir === 1 ? "그린✓" : "그린X";
+      tdTags.appendChild(gChip);
+
+      if (h.misses && h.misses.length > 0) {
+        for (var m = 0; m < h.misses.length; m++) {
+          var mChip = document.createElement("span");
+          mChip.className = "tag-chip warn";
+          mChip.textContent = MISS_LABELS[h.misses[m]] || h.misses[m];
+          tdTags.appendChild(mChip);
+        }
+      }
+
+      tr.appendChild(tdHole);
+      tr.appendChild(tdScore);
+      tr.appendChild(tdPutt);
+      tr.appendChild(tdTags);
+      tbody.appendChild(tr);
+    }
+
+    if (!hasAny) {
+      wrap.textContent = "기록한 홀이 여기에 1~18번 순서대로 정리됩니다.";
+      return;
+    }
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+  }
+
+  function renderTrend() {
+    var all = listRounds().filter(function(r) {
+      return (r.playerName || "").trim() === (curRound.playerName || "").trim() && r.holes.some(function(h) { return h.done; });
+    });
+    all.sort(function(a, b) { return (a.updatedAt || 0) - (b.updatedAt || 0); });
+
+    var listEl = document.getElementById("trendList");
+    while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+
+    if (all.length < 2) {
+      listEl.textContent = "같은 회원 이름으로 2라운드 이상 기록하면 캠프 전후 변화가 여기에 표시됩니다.";
+      return;
+    }
+
+    for (var i = 0; i < all.length; i++) {
+      var r = all[i];
+      var s = calcStats(r);
+      var dStr = s.diff > 0 ? "+" + s.diff : (s.diff === 0 ? "E" : String(s.diff));
+      var line = document.createElement("div");
+      line.style.padding = "6px 0";
+      line.style.borderBottom = i < all.length - 1 ? "1px solid var(--line)" : "none";
+      line.textContent = (r.roundLabel || ("라운드 " + (i + 1))) + " — " + s.totalScore + "타 (" + dStr + ") · FIR " + (s.fwPct !== null ? s.fwPct + "%" : "-") + " · GIR " + (s.girPct !== null ? s.girPct + "%" : "-") + " · 퍼트 " + s.totalPutts;
+      listEl.appendChild(line);
+    }
+  }
+
+  function renderRoundsList() {
+    var all = listRounds();
+    var wrap = document.getElementById("roundsList");
+    while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+
+    if (all.length === 0) {
+      var empty = document.createElement("div");
+      empty.style.color = "var(--muted)";
+      empty.textContent = "저장된 라운드가 없습니다.";
+      wrap.appendChild(empty);
+      return;
+    }
+
+    for (var i = 0; i < all.length; i++) {
+      (function(r) {
+        var st = calcStats(r);
+        var row = document.createElement("div");
+        row.className = "round-item";
+
+        var info = document.createElement("div");
+        info.className = "round-item-info";
+        var title = document.createElement("div");
+        title.className = "round-item-title";
+        title.textContent = (r.playerName || "회원") + " · " + (r.roundLabel || "라운드");
+        var sub = document.createElement("div");
+        sub.className = "round-item-sub";
+        sub.textContent = st.n > 0 ? (st.n + "홀 완료 · " + st.totalScore + "타 · GIR " + st.girPct + "%") : "아직 기록 없음";
+        info.appendChild(title);
+        info.appendChild(sub);
+
+        var acts = document.createElement("div");
+        acts.className = "round-item-actions";
+
+        var openBtn = document.createElement("button");
+        openBtn.type = "button";
+        openBtn.className = "mini-btn";
+        openBtn.textContent = r.id === curRound.id ? "열림" : "불러오기";
+        openBtn.addEventListener("click", function() {
+          curRound = r;
+          curHole = 0;
+          halfView = 0;
+          localStorage.setItem(ACTIVE_KEY, r.id);
+          renderHeader();
+          renderHoleStrip();
+          renderHoleEditor();
+          switchTab("report");
+        });
+
+        var delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "mini-btn danger";
+        delBtn.textContent = pendingDeleteId === r.id ? "삭제 확인" : "삭제";
+        delBtn.addEventListener("click", function() {
+          if (pendingDeleteId !== r.id) {
+            pendingDeleteId = r.id;
+            renderRoundsList();
+            return;
+          }
+          pendingDeleteId = null;
+          localStorage.removeItem(PREFIX + r.id);
+          if (curRound.id === r.id) {
+            var rest = listRounds();
+            curRound = rest.length ? rest[0] : makeEmptyRound("회원 1", defaultDateLabel());
+            saveRound(curRound);
+            renderHeader();
+          }
+          renderRoundsList();
+          showToast("라운드를 삭제했어요");
+        });
+
+        acts.appendChild(openBtn);
+        acts.appendChild(delBtn);
+        row.appendChild(info);
+        row.appendChild(acts);
+        wrap.appendChild(row);
+      })(all[i]);
+    }
+  }
+
+  function switchTab(tab) {
+    document.getElementById("viewRecord").classList.toggle("hidden", tab !== "record");
+    document.getElementById("viewReport").classList.toggle("hidden", tab !== "report");
+    document.getElementById("viewRounds").classList.toggle("hidden", tab !== "rounds");
+    var tBtns = document.querySelectorAll(".tab-btn");
+    for (var i = 0; i < tBtns.length; i++) {
+      tBtns[i].classList.toggle("active", tBtns[i].dataset.tab === tab);
+    }
+    if (tab === "report") renderReport();
+    if (tab === "rounds") renderRoundsList();
+  }
+
+  function bindEvents() {
+    document.getElementById("playerName").addEventListener("input", function(e) {
+      curRound.playerName = e.target.value;
+      saveRound(curRound);
+    });
+    document.getElementById("roundLabel").addEventListener("input", function(e) {
+      curRound.roundLabel = e.target.value;
+      saveRound(curRound);
+    });
+
+    document.getElementById("btnFront9").addEventListener("click", function() { halfView = 0; renderHoleStrip(); });
+    document.getElementById("btnBack9").addEventListener("click", function() { halfView = 1; renderHoleStrip(); });
+
+    var parBtns = document.querySelectorAll(".par-btn");
+    for (var i = 0; i < parBtns.length; i++) {
+      parBtns[i].addEventListener("click", function() {
+        var newPar = Number(this.dataset.par);
+        var h = curRound.holes[curHole];
+        if (!h.done) h.score = newPar;
+        h.par = newPar;
+        saveRound(curRound);
+        renderHoleEditor();
+        renderHoleStrip();
+      });
+    }
+
+    document.getElementById("scoreMinus").addEventListener("click", function() {
+      var h = curRound.holes[curHole];
+      h.score = Math.max(1, h.score - 1);
+      h.done = true;
+      saveRound(curRound);
+      renderHoleEditor();
+      renderHoleStrip();
+    });
+
+    document.getElementById("scorePlus").addEventListener("click", function() {
+      var h = curRound.holes[curHole];
+      h.score = Math.min(15, h.score + 1);
+      h.done = true;
+      saveRound(curRound);
+      renderHoleEditor();
+      renderHoleStrip();
+    });
+
+    var qBtns = document.querySelectorAll("#quickScores .choice-btn");
+    for (var q = 0; q < qBtns.length; q++) {
+      qBtns[q].addEventListener("click", function() {
+        var h = curRound.holes[curHole];
+        h.score = Math.max(1, h.par + Number(this.dataset.rel));
+        h.done = true;
+        saveRound(curRound);
+        renderHoleEditor();
+        renderHoleStrip();
+      });
+    }
+
+    var pBtns = document.querySelectorAll("#puttChoices .choice-btn");
+    for (var p = 0; p < pBtns.length; p++) {
+      pBtns[p].addEventListener("click", function() {
+        var h = curRound.holes[curHole];
+        h.putts = Number(this.dataset.putt);
+        h.done = true;
+        saveRound(curRound);
+        renderHoleEditor();
+        renderHoleStrip();
+      });
+    }
+
+    var tBtns = document.querySelectorAll("#teeChoices .choice-btn");
+    for (var t = 0; t < tBtns.length; t++) {
+      tBtns[t].addEventListener("click", function() {
+        var h = curRound.holes[curHole];
+        h.tee = this.dataset.tee;
+        h.done = true;
+        saveRound(curRound);
+        renderHoleEditor();
+        renderHoleStrip();
+      });
+    }
+
+    var gBtns = document.querySelectorAll("#girChoices .choice-btn");
+    for (var g = 0; g < gBtns.length; g++) {
+      gBtns[g].addEventListener("click", function() {
+        var h = curRound.holes[curHole];
+        h.gir = Number(this.dataset.gir);
+        h.done = true;
+        saveRound(curRound);
+        renderHoleEditor();
+        renderHoleStrip();
+      });
+    }
+
+    var mBtns = document.querySelectorAll("#missChoices .choice-btn");
+    for (var m = 0; m < mBtns.length; m++) {
+      mBtns[m].addEventListener("click", function() {
+        var h = curRound.holes[curHole];
+        var code = this.dataset.miss;
+        var idx = h.misses.indexOf(code);
+        if (idx === -1) h.misses.push(code);
+        else h.misses.splice(idx, 1);
+        h.done = true;
+        saveRound(curRound);
+        renderHoleEditor();
+        renderHoleStrip();
+      });
+    }
+
+    document.getElementById("btnPrevHole").addEventListener("click", function() {
+      if (curHole > 0) {
+        curHole--;
+        halfView = curHole < 9 ? 0 : 1;
+        renderHoleEditor();
+        renderHoleStrip();
+      }
+    });
+
+    document.getElementById("btnNextHole").addEventListener("click", function() {
+      curRound.holes[curHole].done = true;
+      saveRound(curRound);
+      if (curHole < 17) {
+        curHole++;
+        halfView = curHole < 9 ? 0 : 1;
+        renderHoleEditor();
+        renderHoleStrip();
+      } else {
+        switchTab("report");
+        showToast("18홀 리포트가 완성됐어요!");
+      }
+    });
+
+    document.getElementById("btnNewRound").addEventListener("click", function() {
+      curRound = makeEmptyRound("회원", defaultDateLabel());
+      curHole = 0;
+      halfView = 0;
+      saveRound(curRound);
+      renderHeader();
+      renderHoleStrip();
+      renderHoleEditor();
+      switchTab("record");
+      showToast("새 라운드를 시작했어요");
+    });
+
+    function exportReportToPro() {
+      var st = calcStats(curRound);
+      if (st.n === 0) { showToast("먼저 홀 기록을 입력해 주세요"); return; }
+      if (isWebHosted()) {
+        var shareUrl = buildShareUrl(curRound);
+        document.getElementById("linkShareBox").textContent = shareUrl;
+        document.getElementById("linkShareCard").classList.remove("hidden");
+        document.getElementById("linkShareCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        if (navigator.share) {
+          navigator.share({
+            title: (curRound.playerName || "회원") + " · " + (curRound.roundLabel || "라운드"),
+            text: (curRound.playerName || "회원") + " 라운드 약점 리포트입니다.",
+            url: shareUrl
+          }).catch(function() {});
+        }
+        showToast("프로님께 보낼 링크가 준비됐어요!");
+        return;
+      }
+      var pName = (curRound.playerName || "회원").trim() || "회원";
+      var rLabel = (curRound.roundLabel || "라운드").trim() || "라운드";
+      var cleanName = pName.replace(/[\\/:*?"<>|\s]+/g, "");
+      var cleanDate = rLabel.replace(/\//g, ".").replace(/[\\:*?"<>|\s]+/g, "");
+      var safeName = cleanName + "." + cleanDate + ".html";
+      var diffStr = st.diff > 0 ? "+" + st.diff : (st.diff === 0 ? "E" : String(st.diff));
+      var esc = function(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
+      var holeRows = "";
+      for (var hi = 0; hi < 18; hi++) {
+        var hh = curRound.holes[hi];
+        if (!hh.done) continue;
+        var dd = hh.score - hh.par;
+        var ddStr = dd > 0 ? "+" + dd : (dd === 0 ? "E" : String(dd));
+        var scCls = dd < 0 ? "under" : (dd === 0 ? "even" : (dd === 1 ? "bogey" : "double"));
+        var chips = "";
+        if (hh.par >= 4 && hh.tee && hh.tee !== "na") {
+          chips += "<span class='chip " + (hh.tee === "fw" ? "ok" : "warn") + "'>" + esc(TEE_LABELS[hh.tee] || hh.tee) + "</span>";
+        } else if (hh.par === 3 && hh.tee && hh.tee !== "na" && hh.tee !== "fw") {
+          chips += "<span class='chip warn'>" + esc(TEE_LABELS[hh.tee] || hh.tee) + "</span>";
+        }
+        chips += "<span class='chip " + (hh.gir === 1 ? "ok" : "") + "'>" + (hh.gir === 1 ? "그린✓" : "그린X") + "</span>";
+        if (hh.misses && hh.misses.length > 0) {
+          for (var mi = 0; mi < hh.misses.length; mi++) {
+            chips += "<span class='chip warn'>" + esc(MISS_LABELS[hh.misses[mi]] || hh.misses[mi]) + "</span>";
+          }
+        }
+        holeRows += "<tr><td class='h'>" + (hi + 1) + "H <small>P" + hh.par + "</small></td>"
+          + "<td><span class='sc " + scCls + "'>" + hh.score + " (" + ddStr + ")</span></td>"
+          + "<td class='p'>" + hh.putts + "P</td>"
+          + "<td>" + chips + "</td></tr>";
+      }
+      var summaryHtml = "<!DOCTYPE html><html lang='ko'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
+        + "<title>" + esc(pName + " · " + rLabel) + "</title>"
+        + "<style>body{font-family:-apple-system,sans-serif;background:#EEF2EC;color:#16201B;margin:0;padding:14px;}"
+        + ".card{max-width:660px;margin:0 auto;background:#fff;border-radius:16px;padding:18px;border:1px solid #DCE3DC;}"
+        + "h1{margin:0 0 4px;font-size:21px;color:#0F3D2E;} .sub{color:#5A6B62;font-size:13px;margin-bottom:14px;}"
+        + ".kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;}"
+        + ".box{background:#F8F7F2;border:1px solid #DCE3DC;border-radius:10px;padding:10px;}"
+        + ".lbl{font-size:11px;color:#5A6B62;} .val{font-size:20px;font-weight:800;}"
+        + ".diag{background:#FDECEB;color:#B42318;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:14px;}"
+        + "table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;}"
+        + "th{text-align:left;font-size:11px;color:#5A6B62;padding:6px 4px;border-bottom:1px solid #DCE3DC;}"
+        + "td{padding:8px 4px;border-bottom:1px solid #DCE3DC;vertical-align:middle;}"
+        + "td.h{font-weight:700;white-space:nowrap;} td.h small{color:#5A6B62;font-weight:600;} td.p{white-space:nowrap;}"
+        + ".sc{display:inline-block;min-width:44px;text-align:center;padding:3px 6px;border-radius:7px;font-weight:800;font-size:12px;}"
+        + ".under{background:#E3EFE9;color:#15803D;} .even{background:#F8F7F2;color:#16201B;} .bogey{background:#FEF3C7;color:#D97706;} .double{background:#FDECEB;color:#D9483B;}"
+        + ".chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;margin:2px 3px 2px 0;background:#F8F7F2;border:1px solid #DCE3DC;}"
+        + ".chip.ok{background:#E3EFE9;border-color:transparent;color:#15803D;} .chip.warn{background:#FDECEB;border-color:transparent;color:#D9483B;}"
+        + ".probox{background:#F8F7F2;border:1px solid #DCE3DC;border-radius:12px;padding:12px;}"
+        + "textarea{width:100%;box-sizing:border-box;min-height:84px;padding:10px;border-radius:10px;border:1px solid #DCE3DC;font-family:inherit;font-size:14px;margin:8px 0;}"
+        + "button{width:100%;min-height:44px;border:none;border-radius:10px;background:#0F3D2E;color:#fff;font-size:15px;font-weight:700;cursor:pointer;}"
+        + "</style></head><body><div class='card'>"
+        + "<h1>" + esc(pName) + " · " + st.totalScore + "타 (" + diffStr + ")</h1>"
+        + "<div class='sub'>" + esc(rLabel) + " · 루비트리 골프 캠프 (김지선 프로)</div>"
+        + "<div class='kpi'>"
+        + "<div class='box'><div class='lbl'>페어웨이 안착(FIR)</div><div class='val'>" + (st.fwPct !== null ? st.fwPct + "%" : "-") + "</div></div>"
+        + "<div class='box'><div class='lbl'>그린 적중(GIR)</div><div class='val'>" + (st.girPct !== null ? st.girPct + "%" : "-") + "</div></div>"
+        + "<div class='box'><div class='lbl'>총 퍼팅 / 평균</div><div class='val'>" + st.totalPutts + " (" + st.avgPutts + ")</div></div>"
+        + "<div class='box'><div class='lbl'>3퍼트</div><div class='val'>" + st.threePutts + "회</div></div>"
+        + "</div>"
+        + "<div class='diag'><strong>핵심 진단:</strong> " + esc(document.getElementById("diagText").textContent) + "</div>"
+        + "<div style='font-weight:800;margin-bottom:6px;'>1~18홀 한눈에 보기</div>"
+        + "<table><thead><tr><th>홀</th><th>타수</th><th>퍼트</th><th>체크 항목</th></tr></thead><tbody>" + holeRows + "</tbody></table>"
+        + "<div class='probox'><div style='font-weight:800;font-size:14px;'>김지선 프로 코멘트 · 처방</div>"
+        + "<textarea id='pc' placeholder='여기에 코멘트를 적고 아래 버튼을 눌러 회원님에게 보내세요'>" + esc(curRound.comment || "") + "</textarea>"
+        + "<button id='sendBtn' type='button'>회원님에게 보내기</button>"
+        + "<div id='sendMsg' style='font-size:12px;color:#5A6B62;margin-top:6px;'></div></div>"
+        + "</div><script>"
+        + "document.getElementById('sendBtn').onclick=function(){"
+        + "var v=document.getElementById('pc').value;"
+        + "document.getElementById('pc').textContent=v;"
+        + "var fn=" + JSON.stringify(cleanName + "." + cleanDate + ".프로피드백.html") + ";"
+        + "var html='<!DOCTYPE html>'+document.documentElement.outerHTML;"
+        + "var b=new Blob([html],{type:'text/html;charset=utf-8'});"
+        + "try{"
+        + "var f=new File([b],fn,{type:'text/html'});"
+        + "if(navigator.canShare&&navigator.canShare({files:[f]})){"
+        + "navigator.share({files:[f],title:fn}).catch(function(){});return;"
+        + "}"
+        + "}catch(e){}"
+        + "var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download=fn;"
+        + "document.body.appendChild(a);a.click();document.body.removeChild(a);"
+        + "document.getElementById('sendMsg').textContent='저장이 안 뜨면 오른쪽 위 공유(↗) → Safari로 열기에서 다시 눌러주세요.';"
+        + "setTimeout(function(){URL.revokeObjectURL(u);},1000);"
+        + "};<\/script></body></html>";
+      var blob = new Blob([summaryHtml], { type: "text/html;charset=utf-8" });
+      try {
+        var fMain = new File([blob], safeName, { type: "text/html" });
+        if (navigator.canShare && navigator.canShare({ files: [fMain] })) {
+          navigator.share({ files: [fMain], title: safeName }).catch(function() {});
+          return;
+        }
+      } catch (e) {}
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = safeName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      showToast(safeName + " 준비됐어요!");
+    }
+
+    document.getElementById("btnDownloadReport").addEventListener("click", exportReportToPro);
+    document.getElementById("btnDownloadReportBottom").addEventListener("click", exportReportToPro);
+
+    var tNav = document.querySelectorAll(".tab-btn");
+    for (var n = 0; n < tNav.length; n++) {
+      tNav[n].addEventListener("click", function() {
+        switchTab(this.dataset.tab);
+      });
+    }
+  }
+
+  loadInitial();
+  var params = new URLSearchParams(location.search);
+  var dParam = params.get("d");
+  if (dParam) {
+    var decoded = decodeRoundData(dParam);
+    if (decoded) {
+      renderSharedView(decoded);
+      return;
+    }
+  }
+  bindEvents();
+  renderHeader();
+  renderHoleStrip();
+  renderHoleEditor();
+})();
+</script>
+</body>
+</html>
