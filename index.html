@@ -841,6 +841,7 @@ html, body {
       </div>
       <div class="section-card">
         <div style="font-size:16px;font-weight:800;margin-bottom:8px;">김지선 프로 코멘트 · 처방</div>
+        <div id="shProCommentRead" class="hidden" style="padding:12px;border-radius:12px;background:var(--green-soft);color:var(--ink);font-size:14px;line-height:1.55;white-space:pre-wrap;"></div>
         <textarea class="comment-area" id="shProComment" placeholder="여기에 코멘트를 적고 아래 버튼을 눌러 회원님에게 보내세요"></textarea>
         <button type="button" class="primary-btn" id="btnSendToMember" style="width:100%;margin-top:8px;">회원님에게 보내기</button>
         <div id="shLinkCard" class="hidden" style="margin-top:10px;">
@@ -1099,7 +1100,18 @@ html, body {
     while (origWrap.firstChild) holeWrap.appendChild(origWrap.firstChild);
     curRound = savedCur;
 
-    document.getElementById("shProComment").value = sharedRound.comment || "";
+    var hasComment = !!(sharedRound.comment && sharedRound.comment.trim());
+    if (hasComment) {
+      document.getElementById("shProCommentRead").textContent = sharedRound.comment.trim();
+      document.getElementById("shProCommentRead").classList.remove("hidden");
+      document.getElementById("shProComment").classList.add("hidden");
+      document.getElementById("btnSendToMember").classList.add("hidden");
+    } else {
+      document.getElementById("shProCommentRead").classList.add("hidden");
+      document.getElementById("shProComment").classList.remove("hidden");
+      document.getElementById("shProComment").value = "";
+      document.getElementById("btnSendToMember").classList.remove("hidden");
+    }
 
     document.getElementById("btnSendToMember").addEventListener("click", function() {
       sharedRound.comment = document.getElementById("shProComment").value || "";
