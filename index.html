@@ -663,7 +663,7 @@ html, body {
     <div class="player-bar">
       <div class="player-field">
         <label for="playerName">회원 이름</label>
-        <input id="playerName" type="text" placeholder="이름 입력 (예: 김회원)">
+        <input id="playerName" type="text" placeholder="이름을 입력해 주세요">
       </div>
       <div class="player-field">
         <label for="roundLabel">라운드 날짜 · 회차</label>
@@ -903,7 +903,7 @@ html, body {
     }
     return {
       id: "r_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-      playerName: name || "회원",
+      playerName: name || "",
       roundLabel: label || defaultDateLabel(),
       updatedAt: Date.now(),
       comment: "",
@@ -967,7 +967,7 @@ html, body {
       hBytes[i * 3 + 1] = (score << 4) | ((mask >> 2) & 0x0f);
       hBytes[i * 3 + 2] = (mask & 0x03) << 6;
     }
-    var meta = [round.playerName || "회원", round.roundLabel || "", round.comment || ""].join("\x1f");
+    var meta = [round.playerName || "회원님", round.roundLabel || "", round.comment || ""].join("\x1f");
     var mBytes = new TextEncoder().encode(meta);
     var all = new Uint8Array(1 + 54 + mBytes.length);
     all[0] = 2; // v2 binary format
@@ -1046,7 +1046,7 @@ html, body {
 
     var st = calcStats(sharedRound);
     var diffStr = st.diff > 0 ? "+" + st.diff : (st.diff === 0 ? "E" : String(st.diff));
-    document.getElementById("shSubtitle").textContent = (sharedRound.playerName || "회원") + " · " + (sharedRound.roundLabel || "라운드");
+    document.getElementById("shSubtitle").textContent = (sharedRound.playerName || "회원님") + " · " + (sharedRound.roundLabel || "라운드");
     document.getElementById("shHeadline").textContent = st.n > 0 ? (st.totalScore + "타 (" + diffStr + ")") : "기록된 홀 없음";
     document.getElementById("shKpiScore").textContent = st.n > 0 ? String(st.totalScore) : "-";
     document.getElementById("shKpiHoles").textContent = st.n + "홀 기준 (" + diffStr + ")";
@@ -1160,7 +1160,7 @@ html, body {
     if (all.length > 0) {
       curRound = all[0];
     } else {
-      curRound = makeEmptyRound("회원 1", defaultDateLabel());
+      curRound = makeEmptyRound("", defaultDateLabel());
       saveRound(curRound);
     }
   }
@@ -1392,7 +1392,7 @@ html, body {
 
   function renderReport() {
     var st = calcStats(curRound);
-    document.getElementById("repSubtitle").textContent = (curRound.playerName || "회원") + " · " + (curRound.roundLabel || "라운드");
+    document.getElementById("repSubtitle").textContent = (curRound.playerName || "회원님") + " · " + (curRound.roundLabel || "라운드");
 
     if (st.n === 0) {
       document.getElementById("repHeadline").textContent = "기록된 홀이 아직 없어요";
@@ -1637,7 +1637,7 @@ html, body {
         info.className = "round-item-info";
         var title = document.createElement("div");
         title.className = "round-item-title";
-        title.textContent = (r.playerName || "회원") + " · " + (r.roundLabel || "라운드");
+        title.textContent = (r.playerName || "회원님") + " · " + (r.roundLabel || "라운드");
         var sub = document.createElement("div");
         sub.className = "round-item-sub";
         sub.textContent = st.n > 0 ? (st.n + "홀 완료 · " + st.totalScore + "타 · GIR " + st.girPct + "%") : "아직 기록 없음";
@@ -1676,7 +1676,7 @@ html, body {
           localStorage.removeItem(PREFIX + r.id);
           if (curRound.id === r.id) {
             var rest = listRounds();
-            curRound = rest.length ? rest[0] : makeEmptyRound("회원 1", defaultDateLabel());
+            curRound = rest.length ? rest[0] : makeEmptyRound("", defaultDateLabel());
             saveRound(curRound);
             renderHeader();
           }
@@ -1836,7 +1836,7 @@ html, body {
     });
 
     document.getElementById("btnNewRound").addEventListener("click", function() {
-      curRound = makeEmptyRound("회원", defaultDateLabel());
+      curRound = makeEmptyRound("", defaultDateLabel());
       curHole = 0;
       halfView = 0;
       saveRound(curRound);
