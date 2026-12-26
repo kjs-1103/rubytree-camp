@@ -663,7 +663,7 @@ html, body {
     <div class="player-bar">
       <div class="player-field">
         <label for="playerName">회원 이름</label>
-        <input id="playerName" type="text" placeholder="이름을 입력해 주세요">
+        <input id="playerName" type="text" placeholder="회원님 · 이름을 입력해 주세요">
       </div>
       <div class="player-field">
         <label for="roundLabel">라운드 날짜 · 회차</label>
@@ -903,7 +903,7 @@ html, body {
     }
     return {
       id: "r_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-      playerName: name || "회원님",
+      playerName: name || "",
       roundLabel: label || defaultDateLabel(),
       updatedAt: Date.now(),
       comment: "",
@@ -1161,7 +1161,7 @@ html, body {
     if (all.length > 0) {
       curRound = all[0];
     } else {
-      curRound = makeEmptyRound("회원님", defaultDateLabel());
+      curRound = makeEmptyRound("", defaultDateLabel());
       saveRound(curRound);
     }
   }
@@ -1689,7 +1689,7 @@ html, body {
           localStorage.removeItem(PREFIX + r.id);
           if (curRound.id === r.id) {
             var rest = listRounds();
-            curRound = rest.length ? rest[0] : makeEmptyRound("회원님", defaultDateLabel());
+            curRound = rest.length ? rest[0] : makeEmptyRound("", defaultDateLabel());
             saveRound(curRound);
             renderHeader();
           }
@@ -1849,7 +1849,7 @@ html, body {
     });
 
     document.getElementById("btnNewRound").addEventListener("click", function() {
-      curRound = makeEmptyRound("회원님", defaultDateLabel());
+      curRound = makeEmptyRound("", defaultDateLabel());
       curHole = 0;
       halfView = 0;
       saveRound(curRound);
