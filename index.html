@@ -1706,7 +1706,26 @@ html, body {
     }
   }
 
+  function requirePlayerName() {
+    var name = (curRound && curRound.playerName ? curRound.playerName : "").trim();
+    if (name) return true;
+    var inp = document.getElementById("playerName");
+    if (inp) {
+      inp.style.borderColor = "#d9534f";
+      inp.style.boxShadow = "0 0 0 3px rgba(217,83,79,0.2)";
+      inp.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(function() { inp.focus(); }, 150);
+      setTimeout(function() {
+        inp.style.borderColor = "";
+        inp.style.boxShadow = "";
+      }, 2200);
+    }
+    showToast("회원 이름을 먼저 입력해 주세요!");
+    return false;
+  }
+
   function switchTab(tab) {
+    if (tab === "report" && !requirePlayerName()) return;
     document.getElementById("viewRecord").classList.toggle("hidden", tab !== "record");
     document.getElementById("viewReport").classList.toggle("hidden", tab !== "report");
     document.getElementById("viewRounds").classList.toggle("hidden", tab !== "rounds");
@@ -1835,6 +1854,7 @@ html, body {
     });
 
     document.getElementById("btnNextHole").addEventListener("click", function() {
+      if (!requirePlayerName()) return;
       curRound.holes[curHole].done = true;
       saveRound(curRound);
       if (curHole < 17) {
@@ -1861,6 +1881,7 @@ html, body {
     });
 
     function exportReportToPro() {
+      if (!requirePlayerName()) return;
       var st = calcStats(curRound);
       if (st.n === 0) { showToast("먼저 홀 기록을 입력해 주세요"); return; }
       if (isWebHosted()) {
