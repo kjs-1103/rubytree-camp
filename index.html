@@ -903,7 +903,7 @@ html, body {
     }
     return {
       id: "r_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-      playerName: name || "",
+      playerName: name || "회원님",
       roundLabel: label || defaultDateLabel(),
       updatedAt: Date.now(),
       comment: "",
@@ -1118,9 +1118,10 @@ html, body {
     document.getElementById("btnSendToMember").addEventListener("click", function() {
       sharedRound.comment = document.getElementById("shProComment").value || "";
       var newUrl = buildShareUrl(sharedRound);
+      var shGreet = (sharedRound.playerName === "회원님" || !sharedRound.playerName) ? "회원님" : (sharedRound.playerName + "님");
       sendOrCopyUrl(
-        (sharedRound.playerName || "회원") + " · 김지선 프로 피드백",
-        (sharedRound.playerName || "회원") + "님 오늘도 수고하셨습니다. 코멘트 보내드릴게요!",
+        (sharedRound.playerName || "회원님") + " · 김지선 프로 피드백",
+        shGreet + " 오늘도 수고하셨습니다. 코멘트 보내드릴게요!",
         newUrl,
         function() {
           document.getElementById("shLinkBox").textContent = newUrl;
@@ -1160,7 +1161,7 @@ html, body {
     if (all.length > 0) {
       curRound = all[0];
     } else {
-      curRound = makeEmptyRound("", defaultDateLabel());
+      curRound = makeEmptyRound("회원님", defaultDateLabel());
       saveRound(curRound);
     }
   }
@@ -1676,7 +1677,7 @@ html, body {
           localStorage.removeItem(PREFIX + r.id);
           if (curRound.id === r.id) {
             var rest = listRounds();
-            curRound = rest.length ? rest[0] : makeEmptyRound("", defaultDateLabel());
+            curRound = rest.length ? rest[0] : makeEmptyRound("회원님", defaultDateLabel());
             saveRound(curRound);
             renderHeader();
           }
@@ -1836,7 +1837,7 @@ html, body {
     });
 
     document.getElementById("btnNewRound").addEventListener("click", function() {
-      curRound = makeEmptyRound("", defaultDateLabel());
+      curRound = makeEmptyRound("회원님", defaultDateLabel());
       curHole = 0;
       halfView = 0;
       saveRound(curRound);
@@ -1852,9 +1853,10 @@ html, body {
       if (st.n === 0) { showToast("먼저 홀 기록을 입력해 주세요"); return; }
       if (isWebHosted()) {
         var shareUrl = buildShareUrl(curRound);
+        var pGreet = (curRound.playerName === "회원님" || !curRound.playerName) ? "회원님" : (curRound.playerName + "님");
         sendOrCopyUrl(
-          (curRound.playerName || "회원") + " · " + (curRound.roundLabel || "라운드"),
-          (curRound.playerName || "회원") + "님 이번 라운딩이 끝났어요. 확인 해 주세요.",
+          (curRound.playerName || "회원님") + " · " + (curRound.roundLabel || "라운드"),
+          pGreet + " 이번 라운딩이 끝났어요. 확인 해 주세요.",
           shareUrl,
           function() {
             document.getElementById("linkShareBox").textContent = shareUrl;
