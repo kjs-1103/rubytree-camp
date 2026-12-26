@@ -1202,8 +1202,20 @@ html, body {
     if (navigator.share) {
       navigator.share({ title: title, text: text, url: url }).catch(function(err) {
         if (err && err.name === "AbortError") return;
-        copyUrlQuietly(url, onFail);
+        tryAndroidOrCopy(text, url, onFail);
       });
+      return;
+    }
+    tryAndroidOrCopy(text, url, onFail);
+  }
+
+  function tryAndroidOrCopy(text, url, onFail) {
+    var isAndroid = /Android/i.test(navigator.userAgent || "");
+    if (isAndroid) {
+      var fullText = (text ? text + "\n" : "") + url;
+      copyUrlQuietly(url, null);
+      var intentUrl = "intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT=" + encodeURIComponent(fullText) + ";package=com.kakao.talk;end";
+      window.location.href = intentUrl;
       return;
     }
     copyUrlQuietly(url, onFail);
