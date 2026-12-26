@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>루비트리 캠프 스코어 · 약점 리포트</title>
+<title>RUBY TREE 골프 캠프 · 라운드 분석 스코어카드</title>
+<meta property="og:title" content="RUBY TREE 골프 캠프 · 라운드 분석 스코어카드">
+<meta property="og:description" content="KLPGA 김지선 프로 팀 전용 라운드 기록 & 퍼포먼스 리포트">
 <style>
 /*
   Three looks considered:
@@ -654,7 +656,7 @@ html, body {
     <div class="hero-top">
       <div>
         <h1 class="hero-brand">RUBY TREE 골프 캠프</h1>
-        <p class="hero-sub">김지선 프로 팀 · 라운드 약점 진단 트래커</p>
+        <p class="hero-sub">김지선 프로 팀 · 퍼포먼스 분석 스코어카드</p>
       </div>
       <span class="pro-badge">KLPGA 김지선</span>
     </div>
@@ -868,7 +870,7 @@ html, body {
 
   <nav class="bottom-nav">
     <button type="button" class="tab-btn active" data-tab="record">기록하기</button>
-    <button type="button" class="tab-btn" data-tab="report">약점 리포트</button>
+    <button type="button" class="tab-btn" data-tab="report">라운드 분석</button>
     <button type="button" class="tab-btn" data-tab="rounds">전체 라운드</button>
   </nav>
 </div>
@@ -1813,7 +1815,7 @@ html, body {
         if (navigator.share) {
           navigator.share({
             title: (curRound.playerName || "회원") + " · " + (curRound.roundLabel || "라운드"),
-            text: (curRound.playerName || "회원") + " 라운드 약점 리포트입니다.",
+            text: (curRound.playerName || "회원") + "님 라운드 분석 리포트입니다.",
             url: shareUrl
           }).catch(function() {});
         }
