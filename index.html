@@ -1118,16 +1118,17 @@ html, body {
     document.getElementById("btnSendToMember").addEventListener("click", function() {
       sharedRound.comment = document.getElementById("shProComment").value || "";
       var newUrl = buildShareUrl(sharedRound);
-      document.getElementById("shLinkBox").textContent = newUrl;
-      document.getElementById("shLinkCard").classList.remove("hidden");
       if (navigator.share) {
         navigator.share({
           title: (sharedRound.playerName || "회원") + " · 김지선 프로 피드백",
           text: (sharedRound.playerName || "회원") + "님 오늘도 수고하셨습니다. 코멘트 보내드릴게요!",
           url: newUrl
         }).catch(function() {});
+        return;
       }
-      showToast("회원님께 보낼 링크가 준비됐어요!");
+      document.getElementById("shLinkBox").textContent = newUrl;
+      document.getElementById("shLinkCard").classList.remove("hidden");
+      showToast("아래 링크를 복사해서 카톡으로 보내세요");
     });
 
     document.getElementById("btnGoTracker").addEventListener("click", function() {
@@ -1809,17 +1810,18 @@ html, body {
       if (st.n === 0) { showToast("먼저 홀 기록을 입력해 주세요"); return; }
       if (isWebHosted()) {
         var shareUrl = buildShareUrl(curRound);
-        document.getElementById("linkShareBox").textContent = shareUrl;
-        document.getElementById("linkShareCard").classList.remove("hidden");
-        document.getElementById("linkShareCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
         if (navigator.share) {
           navigator.share({
             title: (curRound.playerName || "회원") + " · " + (curRound.roundLabel || "라운드"),
             text: (curRound.playerName || "회원") + "님 이번 라운딩이 끝났어요. 확인 해 주세요.",
             url: shareUrl
           }).catch(function() {});
+          return;
         }
-        showToast("프로님께 보낼 링크가 준비됐어요!");
+        document.getElementById("linkShareBox").textContent = shareUrl;
+        document.getElementById("linkShareCard").classList.remove("hidden");
+        document.getElementById("linkShareCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        showToast("아래 링크를 복사해서 카톡으로 보내세요");
         return;
       }
       var pName = (curRound.playerName || "회원").trim() || "회원";
