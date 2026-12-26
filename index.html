@@ -936,19 +936,42 @@ html, body {
     return out;
   }
 
+  var MISS_KEYS = ["approach", "short", "bunker", "threePutt", "penalty", "course"];
+  var TEE_KEYS = ["fw", "left", "right", "ob"];
+
   function encodeRoundData(round) {
-    var compact = {
-      n: round.playerName || "회원",
-      l: round.roundLabel || "",
-      c: round.comment || "",
-      h: round.holes.map(function(x) {
-        return [x.par, x.score, x.putts, x.tee, x.gir, x.misses || [], x.done ? 1 : 0];
-      })
-    };
-    var json = JSON.stringify(compact);
-    var bytes = new TextEncoder().encode(json);
+    // Pack each hole into 3 bytes (24 bits):
+    // byte0: [done:1][parIdx:2 (3->0,4->1,5->2)][gir:1][putts:2 (0..3)][teeIdx:2 (0..3)]
+    // byte1: [score:4 (1..15)][missesHigh:4]
+    // byte2: [missesLow:2][reserved:6]
+    var hBytes = new Uint8Array(54);
+    for (var i = 0; i < 18; i++) {
+      var h = round.holes[i];
+      var done = h.done ? 1 : 0;
+      var parIdx = Math.max(0, Math.min(2, (h.par || 4) - 3));
+      var gir = h.gir ? 1 : 0;
+      var putts = Math.max(0, Math.min(3, h.putts || 0));
+      var teeIdx = TEE_KEYS.indexOf(h.tee);
+      if (teeIdx < 0) teeIdx = 0;
+      var score = Math.max(1, Math.min(15, h.score || 4));
+      var mask = 0;
+      if (h.misses) {
+        for (var m = 0; m < MISS_KEYS.length; m++) {
+          if (h.misses.indexOf(MISS_KEYS[m]) !== -1) mask |= (1 << m);
+        }
+      }
+      hBytes[i * 3] = (done << 7) | (parIdx << 5) | (gir << 4) | (putts << 2) | teeIdx;
+      hBytes[i * 3 + 1] = (score << 4) | ((mask >> 2) & 0x0f);
+      hBytes[i * 3 + 2] = (mask & 0x03) << 6;
+    }
+    var meta = [round.playerName || "회원", round.roundLabel || "", round.comment || ""].join("\x1f");
+    var mBytes = new TextEncoder().encode(meta);
+    var all = new Uint8Array(1 + 54 + mBytes.length);
+    all[0] = 2; // v2 binary format
+    all.set(hBytes, 1);
+    all.set(mBytes, 55);
     var bin = "";
-    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    for (var j = 0; j < all.length; j++) bin += String.fromCharCode(all[j]);
     return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
 
@@ -959,6 +982,34 @@ html, body {
       var bin = atob(b64);
       var bytes = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      if (bytes[0] === 2 && bytes.length >= 55) {
+        var holes = [];
+        for (var hi = 0; hi < 18; hi++) {
+          var b0 = bytes[1 + hi * 3];
+          var b1 = bytes[1 + hi * 3 + 1];
+          var b2 = bytes[1 + hi * 3 + 2];
+          var done = !!((b0 >> 7) & 1);
+          var par = 3 + ((b0 >> 5) & 3);
+          var gir = (b0 >> 4) & 1;
+          var putts = (b0 >> 2) & 3;
+          var tee = par === 3 ? "na" : (TEE_KEYS[b0 & 3] || "fw");
+          var score = (b1 >> 4) & 0x0f;
+          var mask = ((b1 & 0x0f) << 2) | ((b2 >> 6) & 3);
+          var misses = [];
+          for (var m = 0; m < MISS_KEYS.length; m++) {
+            if (mask & (1 << m)) misses.push(MISS_KEYS[m]);
+          }
+          holes.push({ par: par, score: score, putts: putts, tee: tee, gir: gir, misses: misses, done: done });
+        }
+        var meta = new TextDecoder().decode(bytes.slice(55)).split("\x1f");
+        return {
+          id: "shared",
+          playerName: meta[0] || "회원",
+          roundLabel: meta[1] || "",
+          comment: meta[2] || "",
+          holes: holes
+        };
+      }
       var json = new TextDecoder().decode(bytes);
       var c = JSON.parse(json);
       if (!c || !Array.isArray(c.h)) return null;
@@ -1066,7 +1117,8 @@ html, body {
     });
 
     document.getElementById("btnGoTracker").addEventListener("click", function() {
-      location.href = location.origin + location.pathname;
+      history.replaceState(null, "", location.pathname);
+      location.reload();
     });
   }
 
