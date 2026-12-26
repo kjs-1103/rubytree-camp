@@ -1118,17 +1118,16 @@ html, body {
     document.getElementById("btnSendToMember").addEventListener("click", function() {
       sharedRound.comment = document.getElementById("shProComment").value || "";
       var newUrl = buildShareUrl(sharedRound);
-      if (navigator.share) {
-        navigator.share({
-          title: (sharedRound.playerName || "회원") + " · 김지선 프로 피드백",
-          text: (sharedRound.playerName || "회원") + "님 오늘도 수고하셨습니다. 코멘트 보내드릴게요!",
-          url: newUrl
-        }).catch(function() {});
-        return;
-      }
-      document.getElementById("shLinkBox").textContent = newUrl;
-      document.getElementById("shLinkCard").classList.remove("hidden");
-      showToast("아래 링크를 복사해서 카톡으로 보내세요");
+      sendOrCopyUrl(
+        (sharedRound.playerName || "회원") + " · 김지선 프로 피드백",
+        (sharedRound.playerName || "회원") + "님 오늘도 수고하셨습니다. 코멘트 보내드릴게요!",
+        newUrl,
+        function() {
+          document.getElementById("shLinkBox").textContent = newUrl;
+          document.getElementById("shLinkCard").classList.remove("hidden");
+          showToast("아래 링크를 복사해서 카톡으로 보내세요");
+        }
+      );
     });
 
     document.getElementById("btnGoTracker").addEventListener("click", function() {
@@ -1164,6 +1163,49 @@ html, body {
       curRound = makeEmptyRound("회원 1", defaultDateLabel());
       saveRound(curRound);
     }
+  }
+
+  function copyUrlQuietly(url, onFail) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function() {
+        showToast("복사 완료! 카톡방에 바로 붙여넣기 하세요");
+      }).catch(function() {
+        fallbackCopy(url, onFail);
+      });
+      return;
+    }
+    fallbackCopy(url, onFail);
+  }
+
+  function fallbackCopy(url, onFail) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = url;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, url.length);
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      if (ok) {
+        showToast("복사 완료! 카톡방에 바로 붙여넣기 하세요");
+        return;
+      }
+    } catch (e) {}
+    if (onFail) onFail();
+  }
+
+  function sendOrCopyUrl(title, text, url, onFail) {
+    if (navigator.share) {
+      navigator.share({ title: title, text: text, url: url }).catch(function(err) {
+        if (err && err.name === "AbortError") return;
+        copyUrlQuietly(url, onFail);
+      });
+      return;
+    }
+    copyUrlQuietly(url, onFail);
   }
 
   function showToast(msg) {
@@ -1810,18 +1852,17 @@ html, body {
       if (st.n === 0) { showToast("먼저 홀 기록을 입력해 주세요"); return; }
       if (isWebHosted()) {
         var shareUrl = buildShareUrl(curRound);
-        if (navigator.share) {
-          navigator.share({
-            title: (curRound.playerName || "회원") + " · " + (curRound.roundLabel || "라운드"),
-            text: (curRound.playerName || "회원") + "님 이번 라운딩이 끝났어요. 확인 해 주세요.",
-            url: shareUrl
-          }).catch(function() {});
-          return;
-        }
-        document.getElementById("linkShareBox").textContent = shareUrl;
-        document.getElementById("linkShareCard").classList.remove("hidden");
-        document.getElementById("linkShareCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
-        showToast("아래 링크를 복사해서 카톡으로 보내세요");
+        sendOrCopyUrl(
+          (curRound.playerName || "회원") + " · " + (curRound.roundLabel || "라운드"),
+          (curRound.playerName || "회원") + "님 이번 라운딩이 끝났어요. 확인 해 주세요.",
+          shareUrl,
+          function() {
+            document.getElementById("linkShareBox").textContent = shareUrl;
+            document.getElementById("linkShareCard").classList.remove("hidden");
+            document.getElementById("linkShareCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+            showToast("아래 링크를 복사해서 카톡으로 보내세요");
+          }
+        );
         return;
       }
       var pName = (curRound.playerName || "회원").trim() || "회원";
