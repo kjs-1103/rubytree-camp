@@ -1935,6 +1935,22 @@ html, body {
     }
   }
 
+  var lastTouchEnd = 0;
+  document.addEventListener("touchend", function(e) {
+    var now = Date.now();
+    if (now - lastTouchEnd <= 300) {
+      var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+      if (btn) {
+        e.preventDefault();
+        btn.click();
+      } else if (!e.target || (e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA" && e.target.tagName !== "SELECT")) {
+        e.preventDefault();
+      }
+    }
+    lastTouchEnd = now;
+  }, { passive: false });
+  document.addEventListener("gesturestart", function(e) { e.preventDefault(); });
+
   loadInitial();
   var params = new URLSearchParams(location.search);
   var dParam = params.get("d");
